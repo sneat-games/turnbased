@@ -82,7 +82,7 @@ func TestMakeMove(t *testing.T) {
 			if err := mockDB.RunReadwriteTransaction(c, func(c context.Context, tx dal.ReadwriteTransaction) error {
 				return tx.Set(c, board.Record)
 			}); err != nil {
-				t.Fatalf("case #%d: save board: %v", i+1, err)
+				t.Fatalf("case #%d: persist board: %v", i+1, err)
 			}
 		}
 		if board.Data == nil {
