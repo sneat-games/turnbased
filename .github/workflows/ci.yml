@@ -32,9 +32,9 @@ jobs:
         uses: sneat-co/cicd/actions/check-go-coverage@bc0a0e07e6506cce293f0709bd7d2d9cb49f0155
         with:
           profile: ${{ runner.temp }}/go-coverage.out
-          minimum: '79/122'
+          minimum: '85/120'
       - name: Go lint
-        uses: golangci/golangci-lint-action@v3
+        uses: golangci/golangci-lint-action@v10.0.0
         with:
-          version: latest
-          args: --timeout=3m --print-issued-lines=true
+          version: v2.16.0
+          args: --timeout=3m

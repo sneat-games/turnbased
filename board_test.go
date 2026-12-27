@@ -81,3 +81,33 @@ func TestMoveRoundChecks(t *testing.T) {
 		}
 	}
 }
+
+func TestLeaveTournamentFailurePaths(t *testing.T) {
+	db := newMockDB(gomock.NewController(t))
+	var b Board
+	b.ID = "cup"
+	serviceErr := errors.New("leave failed")
+	readErr := errors.New("read failed")
+	leave := func(_ context.Context, id string) error {
+		if id != b.ID {
+			t.Fatalf("battle ID = %q", id)
+		}
+		return serviceErr
+	}
+	if err := leaveTournament(t.Context(), leave, db, b); !errors.Is(err, serviceErr) {
+		t.Fatalf("leave error = %v", err)
+	}
+	serviceErr = nil
+	db.EXPECT().Get(gomock.Any(), gomock.Any()).Return(readErr)
+	if err := leaveTournament(t.Context(), leave, db, b); !errors.Is(err, readErr) {
+		t.Fatalf("read error = %v", err)
+	}
+	// Successful remote leave still reaches the existing unimplemented path.
+	b.Data = &BoardEntity{}
+	defer func() {
+		if got := recover(); got != "not implemented" {
+			t.Fatalf("unexpected result: %v", got)
+		}
+	}()
+	_ = leaveTournament(t.Context(), leave, db, b)
+}

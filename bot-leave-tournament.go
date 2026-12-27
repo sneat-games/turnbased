@@ -2,7 +2,6 @@ package turnbased
 
 import (
 	"context"
-	"errors"
 	"github.com/prizarena/prizarena-public/prizarena-client-go"
 	"github.com/strongo/bots-framework/botsfw"
 	"github.com/strongo/dalgo/dal"
@@ -14,21 +13,17 @@ func LeaveTournamentAction(whc botsfw.WebhookContext, prizarenaGameID, prizarena
 	c := whc.Context()
 	httpClient := whc.BotContext().BotHost.GetHTTPClient(c)
 	apiClient := prizarena.NewHttpApiClient(httpClient, "", prizarenaGameID, prizarenaToken)
-	if err = apiClient.LeaveTournament(c, board.ID); err != nil {
-		return
+	return leaveTournament(c, apiClient.LeaveTournament, database, board)
+}
+
+func leaveTournament(c context.Context, leave func(context.Context, string) error, database dal.Database, board Board) error {
+	if err := leave(c, board.ID); err != nil {
+		return err
 	}
 	if board.Data == nil {
-		if board, err = GetBoardByID(c, database, board.ID); err != nil {
+		if _, err := GetBoardByID(c, database, board.ID); err != nil {
 			return err
 		}
 	}
 	panic("not implemented")
-	// board.TournamentLeft = time.Now()
-	database.RunReadwriteTransaction(c, func(c context.Context, tx dal.ReadwriteTransaction) error {
-		//if err = tx.Set(c, &board); err != nil {
-		//	return
-		//}
-		return errors.New("not implemented")
-	})
-	return
 }
